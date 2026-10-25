@@ -24,9 +24,16 @@ export default function AuthorDashboard() {
         async function loadDashboardData() {
             try {
                 const sessionRes = await fetch('/api/auth/session');
+
+                // Check if response is OK and has content
+                if (!sessionRes.ok) {
+                    router.push('/login');
+                    return;
+                }
+
                 const sessionData = await sessionRes.json();
 
-                if (!sessionRes.ok || !sessionData.success) {
+                if (!sessionData.success) {
                     router.push('/login');
                     return;
                 }
@@ -38,10 +45,13 @@ export default function AuthorDashboard() {
 
                 setUser(sessionData.user);
 
+                // Fetch author tickets
                 const ticketsRes = await fetch(`/api/tickets?author_id=${sessionData.user.author_id}`);
-                const ticketsData = await ticketsRes.json();
-                if (ticketsData.success) {
-                    setTickets(ticketsData.tickets || []);
+                if (ticketsRes.ok) {
+                    const ticketsData = await ticketsRes.json();
+                    if (ticketsData.success) {
+                        setTickets(ticketsData.tickets || []);
+                    }
                 }
             } catch (err) {
                 console.error('Failed to load dashboard', err);
