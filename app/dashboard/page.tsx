@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import Navbar from '@/components/Navbar';
 
 export default function AuthorDashboard() {
     const router = useRouter();
@@ -120,42 +121,12 @@ export default function AuthorDashboard() {
 
     return (
         <div className="min-h-screen text-gray-900 pb-12" style={{ backgroundColor: 'rgb(242, 237, 235)' }}>
-            {/* Top Navbar */}
-            <header className="bg-white shadow-sm border-b border-gray-200">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                        <span className="text-xl font-bold tracking-tight text-gray-900">BookLeaf Publishing</span>
-                        <span className="text-xs px-2.5 py-1 rounded-full font-medium text-white" style={{ backgroundColor: 'rgb(238, 152, 162)' }}>
-                            Author Portal
-                        </span>
-                    </div>
-                    <div className="flex items-center space-x-6">
-                        <nav className="hidden md:flex space-x-2">
-                            <button
-                                onClick={() => setActiveTab('support')}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${activeTab === 'support' ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                Support Tickets
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('books')}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${activeTab === 'books' ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                My Books & Royalties
-                            </button>
-                        </nav>
-                        <span className="text-sm font-medium text-gray-600 border-l pl-4">Welcome, {user?.name}</span>
-                        <button
-                            onClick={handleLogout}
-                            className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-md transition"
-                        >
-                            Sign Out
-                        </button>
-                    </div>
-                </div>
-            </header>
+            <Navbar
+                user={user}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                onLogout={handleLogout}
+            />
 
             {/* Main Container */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">

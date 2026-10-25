@@ -13,10 +13,9 @@ export default function Navbar({ user, activeTab, setActiveTab, onLogout }: Navb
     return (
         <header className="bg-white shadow-sm border-b border-gray-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-
                 {/* Brand Logo & Role Tag */}
                 <div className="flex items-center space-x-3">
-                    <Link href="/" className="text-xl font-bold tracking-tight text-gray-900 hover:opacity-90">
+                    <Link href="/" className="text-xl font-bold tracking-tight text-gray-900 hover:opacity-90 cursor-pointer">
                         BookLeaf Publishing
                     </Link>
                     {user?.role === 'admin' && (
@@ -24,7 +23,7 @@ export default function Navbar({ user, activeTab, setActiveTab, onLogout }: Navb
                             className="text-xs px-2.5 py-1 rounded-full font-medium text-white"
                             style={{ backgroundColor: 'rgb(238, 152, 162)' }}
                         >
-                            Admin Queue
+                            Operations Queue
                         </span>
                     )}
                     {user?.role === 'author' && (

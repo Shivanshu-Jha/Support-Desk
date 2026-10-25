@@ -2,7 +2,7 @@ import { GoogleGenAI, Type, Schema } from '@google/genai';
 
 const ai = new GoogleGenAI();
 
-// 1. Official BookLeaf Knowledge Base Context
+// Official BookLeaf Knowledge Base Context
 const BOOKLEAF_KNOWLEDGE_BASE = `
 BOOKLEAF PUBLISHING KNOWLEDGE BASE & POLICY MANUAL
 
@@ -30,7 +30,6 @@ BOOKLEAF PUBLISHING KNOWLEDGE BASE & POLICY MANUAL
 - Authors receive status updates via dashboard notifications at each completed milestone.
 `;
 
-// 2. Structured JSON Schema for Classification & Priority Scoring
 const ticketAnalysisSchema: Schema = {
     type: Type.OBJECT,
     properties: {
@@ -60,44 +59,43 @@ const ticketAnalysisSchema: Schema = {
 };
 
 /**
- * Classifies ticket category and assesses priority using Structured Outputs.
+ * Classifies ticket category and assesses priority using Gemini Flash.
  */
 export async function classifyAndScoreTicket(subject: string, description: string) {
     const systemInstruction = `
 You are the AI Operations Controller for BookLeaf Publishing.
 Analyze author support queries and categorize them accurately into one of the designated categories while scoring urgency.
-
-PRIORITY MATRIX RULES:
-- Critical: Unpaid royalties delayed beyond 6 months, legal/copyright disputes, major store listing removals.
-- High: Payment/bank transfer failures, corrupted print runs affecting sold copies, wrong ISBN metadata on live stores.
-- Medium: Standard royalty payout status inquiries, formatting/proof revision questions, timeline updates.
-- Low: General bio updates, non-urgent platform navigation questions, feedback.
 `;
 
-    try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: `Subject: ${subject}\nDescription: ${description}`,
-            config: {
-                systemInstruction,
-                responseMimeType: 'application/json',
-                responseSchema: ticketAnalysisSchema,
-                temperature: 0.1, // Low temperature for consistent classification
-            },
-        });
+    // Try primary stable free model, fallback to secondary if 503 occurs
+    const modelsToTry = ['gemini-3.8-flash', 'gemini-3.6-flash'];
 
-        if (response.text) {
-            return JSON.parse(response.text);
+    for (const modelName of modelsToTry) {
+        try {
+            const response = await ai.models.generateContent({
+                model: modelName,
+                contents: `Subject: ${subject}\nDescription: ${description}`,
+                config: {
+                    systemInstruction,
+                    responseMimeType: 'application/json',
+                    responseSchema: ticketAnalysisSchema,
+                    temperature: 0.1,
+                },
+            });
+
+            if (response.text) {
+                return JSON.parse(response.text);
+            }
+        } catch (error) {
+            console.warn(`Model ${modelName} encountered an error, trying next...`, error);
         }
-    } catch (error) {
-        console.error('AI Classification Error:', error);
     }
 
-    // Fallback if AI fails or rate limits
+    // Fallback if all models are busy
     return {
         category: 'General Inquiry',
         priority: 'Medium',
-        reasoning: 'Fallback classification applied due to temporary processing error.',
+        reasoning: 'Fallback classification applied due to temporary high demand.',
     };
 }
 
@@ -112,31 +110,32 @@ export async function generateAIDraftResponse(
 ) {
     const systemInstruction = `
 You are an expert Senior Support Representative at BookLeaf Publishing.
-Your tone must be warm, professional, empathetic, and direct.
-
-GUIDELINES:
-1. Address the author respectfully by name if provided.
-2. Ground your answers Strictly in the BookLeaf Knowledge Base provided below. Do not invent policies or timelines.
-3. Keep answers clear, structured, and free of generic AI fluff like "I hope this email finds you well" or "As an AI...".
-4. Provide concrete timelines (e.g., 48-72 hours, 5-7 business days) whenever applicable from the policy.
+Your tone must be warm, professional, empathetic, and direct. Ground your answers strictly in the BookLeaf Knowledge Base provided below.
 
 KNOWLEDGE BASE:
 ${BOOKLEAF_KNOWLEDGE_BASE}
 `;
 
-    try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: `Author Name: ${authorName || 'Author'}\nCategory: ${category}\nSubject: ${subject}\nDescription: ${description}`,
-            config: {
-                systemInstruction,
-                temperature: 0.3, // Mild creativity for natural tone, firmly grounded in context
-            },
-        });
+    const modelsToTry = ['gemini-3.8-flash', 'gemini-3.6-flash'];
 
-        return response.text || 'Thank you for reaching out to BookLeaf Publishing. Our support team is reviewing your query and will assist you shortly.';
-    } catch (error) {
-        console.error('AI Draft Generation Error:', error);
-        return 'Our team has received your ticket and is actively reviewing the details. An update will be provided shortly.';
+    for (const modelName of modelsToTry) {
+        try {
+            const response = await ai.models.generateContent({
+                model: modelName,
+                contents: `Author Name: ${authorName || 'Author'}\nCategory: ${category}\nSubject: ${subject}\nDescription: ${description}`,
+                config: {
+                    systemInstruction,
+                    temperature: 0.3,
+                },
+            });
+
+            if (response.text) {
+                return response.text;
+            }
+        } catch (error) {
+            console.warn(`Model ${modelName} draft generation encountered an error, trying next...`, error);
+        }
     }
+
+    return 'Thank you for reaching out to BookLeaf Publishing. Our support team is reviewing your query and will assist you shortly.';
 }

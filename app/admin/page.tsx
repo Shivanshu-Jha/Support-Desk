@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import Navbar from '@/components/Navbar';
 
 // Categories matching AI Classification specification
 const TICKET_CATEGORIES = [
@@ -67,13 +68,13 @@ export default function AdminDashboard() {
 
     const fetchTickets = async () => {
         try {
-            const params = new URLSearchParams();
-            if (statusFilter !== 'All') params.append('status', statusFilter);
-            if (priorityFilter !== 'All') params.append('priority', priorityFilter);
-            if (categoryFilter !== 'All') params.append('category', categoryFilter);
-            params.append('sort', sortByDate);
+            const queryParams = new URLSearchParams();
+            if (statusFilter !== 'All') queryParams.append('status', statusFilter);
+            if (priorityFilter !== 'All') queryParams.append('priority', priorityFilter);
+            if (categoryFilter !== 'All') queryParams.append('category', categoryFilter);
+            queryParams.append('sort', sortByDate);
 
-            const res = await fetch(`/api/admin/tickets?${params.toString()}`);
+            const res = await fetch(`/api/admin/tickets?${queryParams.toString()}`);
             const data = await res.json();
             if (data.success) {
                 setTickets(data.tickets || []);
@@ -84,9 +85,13 @@ export default function AdminDashboard() {
     };
 
     useEffect(() => {
-        if (!loading) {
+        fetchTickets();
+
+        const interval = setInterval(() => {
             fetchTickets();
-        }
+        }, 1000); // 1 seconds interval
+
+        return () => clearInterval(interval);
     }, [statusFilter, priorityFilter, categoryFilter, sortByDate]);
 
     const handleSelectTicket = (ticket: any) => {
@@ -151,25 +156,7 @@ export default function AdminDashboard() {
     return (
         <div className="min-h-screen text-gray-900 pb-12" style={{ backgroundColor: 'rgb(242, 237, 235)' }}>
             {/* Top Navbar */}
-            <header className="bg-white shadow-sm border-b border-gray-200">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                        <span className="text-xl font-bold tracking-tight text-gray-900">BookLeaf Publishing</span>
-                        <span className="text-xs px-2.5 py-1 rounded-full font-medium text-white" style={{ backgroundColor: 'rgb(238, 152, 162)' }}>
-                            Operations Queue
-                        </span>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                        <span className="text-sm font-medium text-gray-600">Admin: {user?.name}</span>
-                        <button
-                            onClick={handleLogout}
-                            className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-md transition"
-                        >
-                            Sign Out
-                        </button>
-                    </div>
-                </div>
-            </header>
+            <Navbar user={user} onLogout={handleLogout} />
 
             {/* Main Container */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -251,8 +238,8 @@ export default function AdminDashboard() {
                                     key={t.ticket_id || t._id}
                                     onClick={() => handleSelectTicket(t)}
                                     className={`p-3 rounded-lg border cursor-pointer transition ${activeTicket?.ticket_id === t.ticket_id
-                                            ? 'border-gray-900 bg-gray-50 shadow-sm'
-                                            : 'border-gray-200 hover:bg-gray-50'
+                                        ? 'border-gray-900 bg-gray-50 shadow-sm'
+                                        : 'border-gray-200 hover:bg-gray-50'
                                         }`}
                                 >
                                     <div className="flex items-center justify-between text-xs mb-1">
@@ -270,8 +257,8 @@ export default function AdminDashboard() {
                                         <span className="truncate max-w-[150px]">{t.category}</span>
                                         <span
                                             className={`font-semibold px-2 py-0.5 rounded ${t.priority === 'Critical' || t.priority === 'High'
-                                                    ? 'bg-red-100 text-red-700'
-                                                    : 'bg-gray-100 text-gray-700'
+                                                ? 'bg-red-100 text-red-700'
+                                                : 'bg-gray-100 text-gray-700'
                                                 }`}
                                         >
                                             {t.priority}
@@ -309,8 +296,8 @@ export default function AdminDashboard() {
                                     </span>
                                     <span
                                         className={`text-xs px-2.5 py-1 rounded font-semibold ${activeTicket.priority === 'Critical' || activeTicket.priority === 'High'
-                                                ? 'bg-red-100 text-red-700'
-                                                : 'bg-yellow-100 text-yellow-800'
+                                            ? 'bg-red-100 text-red-700'
+                                            : 'bg-yellow-100 text-yellow-800'
                                             }`}
                                     >
                                         {activeTicket.priority} Priority

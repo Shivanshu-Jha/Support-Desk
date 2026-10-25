@@ -1,28 +1,51 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import { Ticket } from '@/models/Ticket';
+import { z } from 'zod';
 
-// GET: Fetch all tickets with optional query filters (status, priority, category)
+// Lenient query schema with safe defaults to prevent any 400 Bad Request errors
+const adminQuerySchema = z.object({
+  status: z.string().optional().default('All'),
+  priority: z.string().optional().default('All'),
+  category: z.string().optional().default('All'),
+  sort: z.string().optional().default('oldest'),
+});
+
 export async function GET(request: Request) {
+  try {
     await dbConnect();
-    try {
-        const { searchParams } = new URL(request.url);
-        const status = searchParams.get('status');
-        const priority = searchParams.get('priority');
-        const category = searchParams.get('category');
 
-        let query: any = {};
+    // Safely parse URL and search parameters
+    const url = new URL(request.url, 'http://localhost');
+    const rawParams = {
+      status: url.searchParams.get('status') || 'All',
+      priority: url.searchParams.get('priority') || 'All',
+      category: url.searchParams.get('category') || 'All',
+      sort: url.searchParams.get('sort') || 'oldest',
+    };
 
-        if (status && status !== 'All') query.status = status;
-        if (priority && priority !== 'All') query.priority = priority;
-        if (category && category !== 'All') query.category = category;
+    const validation = adminQuerySchema.safeParse(rawParams);
+    const { status, priority, category, sort } = validation.success 
+      ? validation.data 
+      : { status: 'All', priority: 'All', category: 'All', sort: 'oldest' };
 
-        const tickets = await Ticket.find(query).sort({ created_at: -1 });
-        return NextResponse.json({ success: true, count: tickets.length, tickets });
-    } catch (error: any) {
-        return NextResponse.json(
-            { success: false, error: error.message },
-            { status: 500 }
-        );
-    }
+    // Build dynamic MongoDB query
+    const query: any = {};
+    if (status && status !== 'All') query.status = status;
+    if (priority && priority !== 'All') query.priority = priority;
+    if (category && category !== 'All') query.category = category;
+
+    // Sort order: oldest first = 1, newest first = -1
+    const sortOrder = sort === 'newest' ? -1 : 1;
+
+    const tickets = await Ticket.find(query).sort({ createdAt: sortOrder }).lean();
+
+    return NextResponse.json({ success: true, tickets });
+  } catch (error: any) {
+    console.error('Admin Tickets Fetch Error:', error);
+    return NextResponse.json(
+      { success: false, message: error.message || 'Internal server error' },
+      { status: 500 }
+    );
+  }
 }

@@ -5,7 +5,7 @@ import { updateAdminTicketSchema } from '@/lib/validations';
 
 export async function PATCH(
     request: Request,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     await dbConnect();
 
@@ -25,13 +25,13 @@ export async function PATCH(
             );
         }
 
-        const { id } = params;
+        const { id } = await params;
 
         // 2. Perform DB update
         const updatedTicket = await Ticket.findOneAndUpdate(
             { $or: [{ _id: id }, { ticket_id: id }] },
             { $set: validation.data },
-            { new: true }
+            { returnDocument: 'after' }
         );
 
         if (!updatedTicket) {
