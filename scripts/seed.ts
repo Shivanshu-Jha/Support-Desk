@@ -11,7 +11,7 @@ const MONGO_URI = process.env.MONGODB_URI;
 
 async function seedDB() {
     try {
-        await mongoose.connect(MONGO_URI);
+        await mongoose.connect(MONGO_URI!);
         console.log('Connected to MongoDB for seeding...');
 
         const filePath = path.join(process.cwd(), 'bookleaf_sample_data.json');
