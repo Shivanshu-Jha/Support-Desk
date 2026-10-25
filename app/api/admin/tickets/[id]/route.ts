@@ -5,11 +5,11 @@ import { Ticket } from '@/models/Ticket';
 // GET: Fetch a single ticket by ID
 export async function GET(
     request: Request,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     await dbConnect();
     try {
-        const { id } = params;
+        const { id } = await params;
         const ticket = await Ticket.findOne({
             $or: [{ _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }, { ticket_id: id }],
         });
@@ -33,11 +33,11 @@ export async function GET(
 // PATCH: Admin update (status, internal notes, category, priority, response)
 export async function PATCH(
     request: Request,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     await dbConnect();
     try {
-        const { id } = params;
+        const { id } = await params;
         const body = await request.json();
 
         // Define all allowed update fields
