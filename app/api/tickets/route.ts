@@ -4,53 +4,29 @@ import { Ticket } from '@/models/Ticket';
 import { Author } from '@/models/Author';
 import { createTicketSchema } from '@/lib/validations';
 import { classifyAndScoreTicket, generateAIDraftResponse } from '@/lib/ai';
-import { z } from 'zod';
 
-// query schema for GET requests
-const adminQuerySchema = z.object({
-    status: z.string().optional().default('All'),
-    priority: z.string().optional().default('All'),
-    category: z.string().optional().default('All'),
-    sort: z.string().optional().default('oldest'),
-});
-
-// Fetch tickets with flexible query parameters
+// ✅ GET: Fetch ONLY the tickets belonging to the logged-in author
 export async function GET(request: Request) {
     try {
         await dbConnect();
-
         const url = new URL(request.url, 'http://localhost');
-        const rawParams = {
-            status: url.searchParams.get('status') || 'All',
-            priority: url.searchParams.get('priority') || 'All',
-            category: url.searchParams.get('category') || 'All',
-            sort: url.searchParams.get('sort') || 'oldest',
-        };
+        const author_id = url.searchParams.get('author_id');
 
-        const validation = adminQuerySchema.safeParse(rawParams);
-        const { status, priority, category, sort } = validation.success
-            ? validation.data
-            : { status: 'All', priority: 'All', category: 'All', sort: 'oldest' };
+        if (!author_id) {
+            return NextResponse.json({ success: false, message: 'Author ID is required' }, { status: 400 });
+        }
 
-        const query: any = {};
-        if (status && status !== 'All') query.status = status;
-        if (priority && priority !== 'All') query.priority = priority;
-        if (category && category !== 'All') query.category = category;
-
-        const sortOrder = sort === 'newest' ? -1 : 1;
-        const tickets = await Ticket.find(query).sort({ createdAt: sortOrder }).lean();
+        // Fetch tickets matching this specific author, sorted by newest first
+        const tickets = await Ticket.find({ author_id }).sort({ createdAt: -1 }).lean();
 
         return NextResponse.json({ success: true, tickets });
     } catch (error: any) {
-        console.error('Admin Tickets Fetch Error:', error);
-        return NextResponse.json(
-            { success: false, message: error.message || 'Internal server error' },
-            { status: 500 }
-        );
+        console.error('Fetch Author Tickets Error:', error);
+        return NextResponse.json({ success: false, message: error.message || 'Internal server error' }, { status: 500 });
     }
 }
 
-// POST: Create new tickets with Zod validation, AI classification, & author details
+// ✅ POST: Create a new ticket (with existing logic)
 export async function POST(request: Request) {
     try {
         await dbConnect();
@@ -59,18 +35,12 @@ export async function POST(request: Request) {
         const validation = createTicketSchema.safeParse(body);
         if (!validation.success) {
             return NextResponse.json(
-                {
-                    success: false,
-                    message: 'Validation failed',
-                    errors: validation.error.flatten().fieldErrors,
-                },
+                { success: false, message: 'Validation failed', errors: validation.error.flatten().fieldErrors },
                 { status: 400 }
             );
         }
 
         const { author_id, book_id, subject, description } = validation.data;
-
-        // Fetch author to get their email and name
         const author = await Author.findOne({ author_id }).lean();
 
         let aiAnalysis = { category: 'General Inquiry', priority: 'Medium' };
@@ -78,12 +48,7 @@ export async function POST(request: Request) {
 
         try {
             aiAnalysis = await classifyAndScoreTicket(subject, description);
-            aiDraft = await generateAIDraftResponse(
-                subject,
-                description,
-                aiAnalysis.category,
-                author?.name
-            );
+            aiDraft = await generateAIDraftResponse(subject, description, aiAnalysis.category, author?.name);
         } catch (aiErr) {
             console.warn('AI processing warning:', aiErr);
         }
@@ -106,9 +71,6 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: true, ticket: newTicket }, { status: 201 });
     } catch (error: any) {
         console.error('Ticket Creation Error:', error);
-        return NextResponse.json(
-            { success: false, message: error.message || 'Internal server error' },
-            { status: 500 }
-        );
+        return NextResponse.json({ success: false, message: error.message || 'Internal server error' }, { status: 500 });
     }
 }

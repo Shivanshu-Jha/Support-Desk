@@ -17,7 +17,7 @@ export default function Home() {
         <div className="bg-white p-8 sm:p-12 rounded-2xl shadow-md border border-gray-200">
           <span
             className="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-4 text-white"
-            style={{ backgroundColor: 'rgb(238, 152, 162)' }}
+            style={{ backgroundColor: '#f05262' }}
           >
             AI-Powered Support System
           </span>
@@ -33,7 +33,7 @@ export default function Home() {
             <Link
               href="/login"
               className="w-full sm:w-auto px-8 py-3 rounded-lg text-white font-medium shadow transition hover:opacity-90 text-center"
-              style={{ backgroundColor: 'rgb(238, 152, 162)' }}
+              style={{ backgroundColor: '#f05262' }}
             >
               Author Dashboard
             </Link>

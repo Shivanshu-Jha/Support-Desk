@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface NavbarProps {
     user?: { name: string; role: string } | null;
@@ -12,16 +13,22 @@ interface NavbarProps {
 export default function Navbar({ user, activeTab, setActiveTab, onLogout }: NavbarProps) {
     return (
         <header className="bg-white shadow-sm border-b border-gray-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
                 {/* Brand Logo & Role Tag */}
                 <div className="flex items-center space-x-3">
                     <Link href="/" className="text-xl font-bold tracking-tight text-gray-900 hover:opacity-90 cursor-pointer">
-                        BookLeaf Publishing
+                        <Image
+                            src="/logo.jpeg"
+                            width={150}
+                            height={150}
+                            alt="Logo"
+                        />
+
                     </Link>
                     {user?.role === 'admin' && (
                         <span
                             className="text-xs px-2.5 py-1 rounded-full font-medium text-white"
-                            style={{ backgroundColor: 'rgb(238, 152, 162)' }}
+                            style={{ backgroundColor: '#f05262' }}
                         >
                             Operations Queue
                         </span>
@@ -29,7 +36,7 @@ export default function Navbar({ user, activeTab, setActiveTab, onLogout }: Navb
                     {user?.role === 'author' && (
                         <span
                             className="text-xs px-2.5 py-1 rounded-full font-medium text-white"
-                            style={{ backgroundColor: 'rgb(238, 152, 162)' }}
+                            style={{ backgroundColor: '#f05262' }}
                         >
                             Author Portal
                         </span>
@@ -73,7 +80,7 @@ export default function Navbar({ user, activeTab, setActiveTab, onLogout }: Navb
                         <Link
                             href="/login"
                             className="text-sm font-medium px-4 py-2 rounded-md text-white transition hover:opacity-90 shadow-sm"
-                            style={{ backgroundColor: 'rgb(238, 152, 162)' }}
+                            style={{ backgroundColor: '#f05262' }}
                         >
                             Sign In
                         </Link>

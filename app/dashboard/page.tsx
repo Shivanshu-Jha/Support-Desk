@@ -26,7 +26,6 @@ export default function AuthorDashboard() {
             try {
                 const sessionRes = await fetch('/api/auth/session');
 
-                // Check if response is OK and has content
                 if (!sessionRes.ok) {
                     router.push('/login');
                     return;
@@ -46,7 +45,7 @@ export default function AuthorDashboard() {
 
                 setUser(sessionData.user);
 
-                // Fetch author tickets
+                // Fetch author-specific tickets
                 const ticketsRes = await fetch(`/api/tickets?author_id=${sessionData.user.author_id}`);
                 if (ticketsRes.ok) {
                     const ticketsData = await ticketsRes.json();
@@ -208,7 +207,7 @@ export default function AuthorDashboard() {
                                         rows={5}
                                         value={description}
                                         onChange={(e) => setDescription(e.target.value)}
-                                        placeholder="Provide a detailed description of your query, including relevant dates, order numbers, or ISBNs..."
+                                        placeholder="Provide a detailed description of your query..."
                                         className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2"
                                     />
                                 </div>
@@ -221,9 +220,6 @@ export default function AuthorDashboard() {
                                     <div className="flex items-center justify-center w-full">
                                         <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
                                             <div className="flex flex-col items-center justify-center pt-2 pb-2">
-                                                <svg className="w-6 h-6 mb-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                                                </svg>
                                                 <p className="text-xs text-gray-500">
                                                     <span className="font-semibold">Click to attach</span> manuscript or invoice
                                                 </p>
@@ -259,7 +255,7 @@ export default function AuthorDashboard() {
                                     type="submit"
                                     disabled={submitting}
                                     className="w-full py-2.5 px-4 rounded-md text-white font-medium text-sm transition shadow-sm hover:opacity-90 disabled:opacity-50"
-                                    style={{ backgroundColor: 'rgb(238, 152, 162)' }}
+                                    style={{ backgroundColor: '#f05262' }}
                                 >
                                     {submitting ? 'Analyzing with AI & Submitting...' : 'Submit Ticket'}
                                 </button>

@@ -2,12 +2,16 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import { Ticket } from '@/models/Ticket';
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
     try {
         await dbConnect();
         const { status, priority, adminName } = await request.json();
+        const { id } = await params;
 
-        const ticket = await Ticket.findById(params.id);
+        const ticket = await Ticket.findById(id);
         if (!ticket) {
             return NextResponse.json({ success: false, message: 'Ticket not found' }, { status: 404 });
         }

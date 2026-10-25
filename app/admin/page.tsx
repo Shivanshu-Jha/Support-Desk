@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import Navbar from '@/components/Navbar';
 
-// Categories matching AI Classification specification
 const TICKET_CATEGORIES = [
     'Royalty & Payments',
     'ISBN & Metadata Issues',
@@ -42,31 +41,10 @@ export default function AdminDashboard() {
     const [updateError, setUpdateError] = useState('');
     const [updateSuccess, setUpdateSuccess] = useState('');
 
-    useEffect(() => {
-        async function loadAdminSessionAndTickets() {
-            try {
-                const sessionRes = await fetch('/api/auth/session');
-                const sessionData = await sessionRes.json();
+    // Use a ref to keep track of fetchTickets without causing dependency loops
+    const fetchTicketsRef = useRef<any>(null);
 
-                if (!sessionRes.ok || !sessionData.success || sessionData.user.role !== 'admin') {
-                    router.push('/login');
-                    return;
-                }
-
-                setUser(sessionData.user);
-                await fetchTickets();
-            } catch (err) {
-                console.error('Failed to load admin dashboard', err);
-                router.push('/login');
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        loadAdminSessionAndTickets();
-    }, [router]);
-
-    const fetchTickets = async () => {
+    const fetchTickets = useCallback(async () => {
         try {
             const queryParams = new URLSearchParams();
             if (statusFilter !== 'All') queryParams.append('status', statusFilter);
@@ -82,17 +60,42 @@ export default function AdminDashboard() {
         } catch (err) {
             console.error('Failed to fetch tickets', err);
         }
-    };
-
-    useEffect(() => {
-        fetchTickets();
-
-        const interval = setInterval(() => {
-            fetchTickets();
-        }, 1000); // 1 seconds interval
-
-        return () => clearInterval(interval);
     }, [statusFilter, priorityFilter, categoryFilter, sortByDate]);
+
+    // Keep ref updated
+    useEffect(() => {
+        fetchTicketsRef.current = fetchTickets;
+    }, [fetchTickets]);
+
+    // Load admin session on mount
+    useEffect(() => {
+        async function loadAdminSession() {
+            try {
+                const sessionRes = await fetch('/api/auth/session');
+                const sessionData = await sessionRes.json();
+
+                if (!sessionRes.ok || !sessionData.success || sessionData.user.role !== 'admin') {
+                    router.push('/login');
+                    return;
+                }
+
+                setUser(sessionData.user);
+            } catch (err) {
+                console.error('Failed to load admin session', err);
+                router.push('/login');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        loadAdminSession();
+    }, [router]);
+
+    // Fetch tickets when filters change
+    useEffect(() => {
+        if (loading) return;
+        fetchTickets();
+    }, [fetchTickets, loading]);
 
     const handleSelectTicket = (ticket: any) => {
         setActiveTicket(ticket);
@@ -132,14 +135,20 @@ export default function AdminDashboard() {
 
             setUpdateSuccess('Ticket updated successfully!');
             setActiveTicket(data.ticket);
-            await fetchTickets();
+
+            // ✅ Immediately update the tickets state array so the UI reflects changes instantly without refresh
+            setTickets((prevTickets) =>
+                prevTickets.map((t) =>
+                    (t._id === data.ticket._id || t.ticket_id === data.ticket.ticket_id) ? data.ticket : t
+                )
+            );
+
         } catch (err: any) {
             setUpdateError(err.message);
         } finally {
             setUpdating(false);
         }
     };
-
     const handleLogout = async () => {
         document.cookie = 'bookleaf_session=; Max-Age=0; path=/;';
         router.push('/login');
@@ -155,12 +164,9 @@ export default function AdminDashboard() {
 
     return (
         <div className="min-h-screen text-gray-900 pb-12" style={{ backgroundColor: 'rgb(242, 237, 235)' }}>
-            {/* Top Navbar */}
             <Navbar user={user} onLogout={handleLogout} />
 
-            {/* Main Container */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-
                 {/* Left Column: Queue Filters & Ticket List */}
                 <div className="lg:col-span-1 space-y-4">
                     <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 space-y-3">
@@ -305,13 +311,11 @@ export default function AdminDashboard() {
                                 </div>
                             </div>
 
-                            {/* Author Query Content */}
                             <div className="text-sm text-gray-700 bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-1">
                                 <p className="font-semibold text-xs uppercase text-gray-500">Author Description:</p>
                                 <p className="whitespace-pre-line">{activeTicket.description}</p>
                             </div>
 
-                            {/* AI Draft Section */}
                             {activeTicket.ai_drafted_response && (
                                 <div className="p-4 rounded-lg border text-xs space-y-2" style={{ backgroundColor: 'rgb(242,237,235)', borderColor: 'rgb(238, 152, 162)' }}>
                                     <div className="flex items-center justify-between">
@@ -339,10 +343,7 @@ export default function AdminDashboard() {
                                 </div>
                             )}
 
-                            {/* Ticket Management & Overrides Form */}
                             <form onSubmit={handleUpdateTicket} className="space-y-4 pt-2">
-
-                                {/* AI Overrides Grid */}
                                 <div className="p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-3">
                                     <h3 className="text-xs font-bold uppercase text-gray-500">Admin Overrides & Status</h3>
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -387,7 +388,6 @@ export default function AdminDashboard() {
                                     </div>
                                 </div>
 
-                                {/* Internal Notes */}
                                 <div>
                                     <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">
                                         Internal Notes (Hidden from Author)
@@ -401,7 +401,6 @@ export default function AdminDashboard() {
                                     />
                                 </div>
 
-                                {/* Official Response */}
                                 <div>
                                     <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">
                                         Official Response to Author
@@ -419,7 +418,7 @@ export default function AdminDashboard() {
                                     type="submit"
                                     disabled={updating}
                                     className="w-full py-2.5 px-4 rounded-md text-white font-medium text-sm transition shadow-sm hover:opacity-95 disabled:opacity-50"
-                                    style={{ backgroundColor: 'rgb(238, 152, 162)' }}
+                                    style={{ backgroundColor: '#f05262' }}
                                 >
                                     {updating ? 'Updating & Sending Response...' : 'Save Ticket Updates & Dispatch Response'}
                                 </button>
@@ -427,7 +426,6 @@ export default function AdminDashboard() {
                         </div>
                     )}
                 </div>
-
             </main>
         </div>
     );
