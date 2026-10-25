@@ -5,7 +5,7 @@ import { Author } from '@/models/Author';
 import { createTicketSchema } from '@/lib/validations';
 import { classifyAndScoreTicket, generateAIDraftResponse } from '@/lib/ai';
 
-// ✅ GET: Fetch ONLY the tickets belonging to the logged-in author
+// Fetch ONLY the tickets belonging to the logged-in author
 export async function GET(request: Request) {
     try {
         await dbConnect();
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     }
 }
 
-// ✅ POST: Create a new ticket (with existing logic)
+// Create a new ticket (with existing logic)
 export async function POST(request: Request) {
     try {
         await dbConnect();
