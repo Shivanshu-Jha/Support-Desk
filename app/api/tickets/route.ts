@@ -2,94 +2,58 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import { Ticket } from '@/models/Ticket';
 import { Author } from '@/models/Author';
-import { analyzeAndDraftTicket } from '@/lib/ai';
+import { createTicketSchema } from '@/lib/validations';
+import { classifyAndScoreTicket, generateAIDraftResponse } from '@/lib/ai';
 
-// GET: Fetch tickets for a specific author
-export async function GET(request: Request) {
-    await dbConnect();
-    try {
-        const { searchParams } = new URL(request.url);
-        const author_id = searchParams.get('author_id');
-
-        if (!author_id) {
-            return NextResponse.json(
-                { success: false, message: 'Missing author_id parameter' },
-                { status: 400 }
-            );
-        }
-
-        const tickets = await Ticket.find({ author_id }).sort({ created_at: -1 });
-        return NextResponse.json({ success: true, tickets });
-    } catch (error: any) {
-        return NextResponse.json(
-            { success: false, error: error.message },
-            { status: 500 }
-        );
-    }
-}
-
-// POST: Create a new support ticket and trigger AI analysis
 export async function POST(request: Request) {
     await dbConnect();
-    try {
-        const { author_id, book_id, subject, description } = await request.json();
 
-        if (!author_id || !subject || !description) {
+    try {
+        const body = await request.json();
+
+        // 1. Zod Validation
+        const validation = createTicketSchema.safeParse(body);
+        if (!validation.success) {
             return NextResponse.json(
-                { success: false, message: 'Missing required fields' },
+                {
+                    success: false,
+                    message: 'Validation failed',
+                    errors: validation.error.flatten().fieldErrors,
+                },
                 { status: 400 }
             );
         }
 
-        // Find author to get name and email
+        const { author_id, book_id, subject, description } = validation.data;
+
         const author = await Author.findOne({ author_id });
-        if (!author) {
-            return NextResponse.json(
-                { success: false, message: 'Author not found' },
-                { status: 404 }
-            );
-        }
 
-        // Find book title if book_id is provided
-        let bookTitle = 'General / Account Level';
-        if (book_id) {
-            const book = author.books.find((b: any) => b.book_id === book_id);
-            if (book) bookTitle = book.title;
-        }
-
-        // Call Gemini AI Engine to classify category, set priority, and draft response
-        const aiResult = await analyzeAndDraftTicket(
-            author.name,
-            bookTitle,
+        // 2. AI Classification & Response Drafting
+        const aiAnalysis = await classifyAndScoreTicket(subject, description);
+        const aiDraft = await generateAIDraftResponse(
             subject,
-            description
+            description,
+            aiAnalysis.category,
+            author?.name
         );
 
-        // Generate a unique ticket ID
-        const ticket_id = `TICK-${Date.now().toString().slice(-6)}`;
+        const ticket_id = `TCK-${Math.floor(100000 + Math.random() * 900000)}`;
 
+        // 3. Save Validated Data to DB
         const newTicket = await Ticket.create({
             ticket_id,
-            author_id: author.author_id,
-            author_email: author.email,
+            author_id,
             book_id: book_id || null,
             subject,
             description,
+            category: aiAnalysis.category,
+            priority: aiAnalysis.priority,
             status: 'Open',
-            category: aiResult.category,
-            priority: aiResult.priority,
-            ai_drafted_response: aiResult.ai_drafted_response,
-            admin_response: '',
-            internal_notes: '',
-            assigned_admin: '',
-            created_at: new Date(),
+            ai_drafted_response: aiDraft,
         });
 
         return NextResponse.json({ success: true, ticket: newTicket }, { status: 201 });
     } catch (error: any) {
-        return NextResponse.json(
-            { success: false, error: error.message },
-            { status: 500 }
-        );
+        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }
