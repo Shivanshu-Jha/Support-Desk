@@ -1,36 +1,149 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📚 BookLeaf Author Support & Communication Portal
 
-## Getting Started
+A modern, full-stack web application designed for **BookLeaf Publishing** to streamline author support tickets, and automated AI draft generation. Built with Next.js 14 App Router, MongoDB, TypeScript, and Google Gemini AI.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Credentials
+- Admin: admin@bookleafpub.com / adminpassword123
+- Author: Use any seeded author email with password password123
+
+## 🚀 Getting Started & Local Setup
+
+### Prerequisites
+
+Ensure you have the following installed on your machine:
+* **Node.js**: `v18.x` or higher
+* **npm**
+* **MongoDB**: A running local MongoDB instance or a [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster URL.
+* **Google Gemini API Key**: Obtain a free API key from [Google AI Studio](https://aistudio.google.com/).
+
+---
+
+### Installation & Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Shivanshu-Jha/bookleaf-support-portal.git
+   cd bookleaf-support-portal
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Configure Environment Variables:**
+   Create a `.env.local` file in the root directory and add the following keys:
+   ```env
+   # Database
+   MONGODB_URI=your mongodb uri here
+
+   # Gemini AI
+   GEMINI_API_KEY=your_gemini_api_key_here
+
+   ```
+
+4. **Seed the Database (Optional):**
+   Populate initial sample support tickets and manuscripts:
+   ```bash
+   npm run seed
+   ```
+
+5. **Run the Development Server:**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 🏗️ Architecture Decisions & Rationales
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                      Next.js 14                        │
+│ ┌──────────────────────┐      ┌──────────────────────┐  │
+│ │   Frontend (React)   │ <--> │  API Routes / Server │  │
+│ └──────────────────────┘      └──────────┬───────────┘  │
+└──────────────────────────────────────────┼──────────────┘
+                                           │
+                     ┌─────────────────────┴─────────────────────┐
+                     ▼                                           ▼
+          ┌─────────────────────┐                     ┌─────────────────────┐
+          │   MongoDB / Mongoose│                     │  Google Gemini API  │
+          └─────────────────────┘                     └─────────────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 1. **Framework: Next.js 16 (App Router) with TypeScript**
+* **Why:** Full-stack capabilities allow API routes and frontend UI to live seamlessly in a single repository, eliminating CORS complexities and reducing deployment overhead. TypeScript provides end-to-end type safety, preventing common runtime bugs.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. **Database: MongoDB with Mongoose Connection Caching**
+* **Why:** Flexible, document-oriented schema design is ideal for nested ticket histories, AI responses, and metadata. I implemented a singleton connection cache (`global.mongoose`) in `lib/db.ts` to prevent serverless connection exhaustion during Next.js hot-reloads and API invocations.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. **Type Safety & Data Validation: Zod**
+* **Why:** Validates incoming HTTP payloads at runtime before hitting database or AI handlers, returning structured 400 validation errors immediately if data is missing or malformed.
 
-## Learn More
+### 4. **Styling: Tailwind CSS**
+* **Why:** Utility-first framework enables rapid prototyping and consistent responsive UI components without extra bundle weight.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🤖 AI Integration Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The portal leverages Google's **Gemini 3.8 Flash** and **Gemini 3.6 Flash** model to automatically draft initial support responses when a ticket is created.
 
-## Deploy on Vercel
+```
+Incoming Ticket Request
+       │
+       ▼
+ ┌───────────┐         Quota Exceeded (429)?
+ │ Zod Check │ ──▶ ┌───────────────────────────────┐
+ └─────┬─────┘     │ Fallback Model Loop Execution │
+       │           └──────────────┬────────────────┘
+       ▼                          │
+ ┌───────────┐                    ▼
+ │ Save to DB│ ◄────── Store Draft / Fallback Text
+ └───────────┘
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 1. Prompt Engineering Strategy
+* **Context Priming:** System prompts prime Gemini as an empathetic, professional support representative for BookLeaf Publishing.
+* **Structured Payload:** Variables like `authorName`, `category`, `subject`, and `message` are formatted explicitly in the prompt to reduce hallucinations and ensure personalized responses.
+* **Tone Guardrails:** Prompts explicitly forbid promising unrealistic publishing timelines or legally binding commitments.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Resilience & Error Handling
+* **Graceful Degradation:** AI generation is non-blocking to the ticket submission pipeline. If the AI service fails or hits a rate limit, the support ticket is still saved successfully, and a fallback draft flag is raised (`"AI Draft unavailable at creation"`).
+* **Model Fallback Cascade:** Implemented a retry loop (`modelsToTry`) that automatically attempts execution with secondary models (e.g., alternative Flash or Pro models) when encountering `429 Rate Limit` or temporary `5xx` errors.
+
+### 3. Cost & Rate Limit Management
+* **Free Tier Awareness:** Implemented daily request tracking and non-null assertion guards to handle `20 requests/day` free tier quotas effectively.
+* **Model Choice:** `gemini-3.8-flash` was selected specifically for its optimal balance of fast generation times, low token overhead, and cost efficiency compared to larger models.
+
+---
+
+## 🔌 API Documentation Summary
+
+### 🎟️ Support Tickets API (`/api/tickets`)
+
+| Method | Endpoint | Description | Payload / Query |
+| :--- | :--- | :--- | :--- |
+| **GET** | `/api/tickets` | List tickets | Query: `?status=open&category=Manuscript` |
+| **POST** | `/api/tickets` | Create ticket & trigger AI draft | `{ authorName, email, category, subject, message }` |
+| **GET** | `/api/tickets/:id` | Fetch single ticket details | Path parameter: `id` |
+| **PATCH** | `/api/tickets/:id` | Update ticket status/admin reply | `{ status: "resolved", adminReply: "..." }` |
+
+
+---
+
+## ⚠️ Known Limitations & Future Improvements
+
+### Current Limitations
+1. **Gemini Free Tier Quota Limits:** Free Tier is restricted to 20 requests/day per model. High-volume traffic may hit `429 RESOURCE_EXHAUSTED` unless billing is enabled.
+2. **In-Memory Caching:** Database caching is constrained to the application runtime memory instance.
+
+### Planned Enhancements
+* **Background Queue Processing:** Shift AI response generation from synchronous API execution to an asynchronous background job queue (e.g., Redis + BullMQ or Upstash) to drastically speed up `POST /api/tickets` response times.
+* **Vector Search / RAG Integration:** Connect Gemini to a vector store (e.g., Pinecone or MongoDB Vector Search) loaded with BookLeaf publishing guidelines so the AI can answer complex policy questions with high precision.
+
+
