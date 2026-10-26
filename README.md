@@ -6,7 +6,7 @@ A modern, full-stack web application designed for **BookLeaf Publishing** to str
 
 ### Credentials
 - Admin: admin@bookleafpub.com / adminpassword123
-- Author: Use any seeded author email with password password123
+- Author: vikram.joshi@email.com (Use any seeded author email) with password password123
 
 ## 🚀 Getting Started & Local Setup
 
