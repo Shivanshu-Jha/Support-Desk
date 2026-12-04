@@ -4,9 +4,15 @@ A modern, full-stack web application designed to streamline user support tickets
 
 ---
 
+<<<<<<< HEAD
 ### Demo Credentials
 - **Admin:** `admin@supportdesk.com` / `adminpassword123`
 - **User:** Use any seeded user email with password `password123`
+=======
+### Credentials
+- Admin: admin@bookleafpub.com / adminpassword123
+- Author: vikram.joshi@email.com (Use any seeded author email) with password password123
+>>>>>>> 591b90b8e40f4d07541dc78aad0690d5a51e5e9b
 
 ## 🚀 Getting Started & Local Setup
 
