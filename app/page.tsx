@@ -71,7 +71,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 py-6 text-center text-xs text-gray-500">
-        <p>© 2026 BookLeaf Publishing. All rights reserved.</p>
+        <p>© 2026 Support Desk. All rights reserved.</p>
       </footer>
     </div>
   );

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bookleaf Support Portal",
-  description: "Author support and Operations Queue",
+  title: "Support Desk",
+  description: "Support Desk Operations Portal",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

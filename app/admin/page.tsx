@@ -6,11 +6,11 @@ import React from 'react';
 import Navbar from '@/components/Navbar';
 
 const TICKET_CATEGORIES = [
-    'Royalty & Payments',
-    'ISBN & Metadata Issues',
-    'Printing & Quality',
-    'Distribution & Availability',
-    'Book Status & Production Updates',
+    'Billing & Payouts',
+    'Account & Metadata Issues',
+    'Order & Fulfillment Quality',
+    'Delivery & Availability',
+    'Status & Production Updates',
     'General Inquiry',
 ];
 
@@ -41,7 +41,6 @@ export default function AdminDashboard() {
     const [updateError, setUpdateError] = useState('');
     const [updateSuccess, setUpdateSuccess] = useState('');
 
-    // Use a ref to keep track of fetchTickets without causing dependency loops
     const fetchTicketsRef = useRef<any>(null);
 
     const fetchTickets = useCallback(async () => {
@@ -62,12 +61,10 @@ export default function AdminDashboard() {
         }
     }, [statusFilter, priorityFilter, categoryFilter, sortByDate]);
 
-    // Keep ref updated
     useEffect(() => {
         fetchTicketsRef.current = fetchTickets;
     }, [fetchTickets]);
 
-    // Load admin session on mount
     useEffect(() => {
         async function loadAdminSession() {
             try {
@@ -91,7 +88,6 @@ export default function AdminDashboard() {
         loadAdminSession();
     }, [router]);
 
-    // Fetch tickets when filters change
     useEffect(() => {
         if (loading) return;
         fetchTickets();
@@ -126,7 +122,7 @@ export default function AdminDashboard() {
                     priority: overridePriority,
                     admin_response: adminResponse,
                     internal_notes: internalNotes,
-                    assigned_admin: user?.name || 'BookLeaf Operations',
+                    assigned_admin: user?.name || 'Support Operations',
                 }),
             });
 
@@ -136,28 +132,31 @@ export default function AdminDashboard() {
             setUpdateSuccess('Ticket updated successfully!');
             setActiveTicket(data.ticket);
 
-            // ✅ Immediately update the tickets state array so the UI reflects changes instantly without refresh
             setTickets((prevTickets) =>
                 prevTickets.map((t) =>
                     (t._id === data.ticket._id || t.ticket_id === data.ticket.ticket_id) ? data.ticket : t
                 )
             );
-
         } catch (err: any) {
             setUpdateError(err.message);
         } finally {
             setUpdating(false);
         }
     };
+
     const handleLogout = async () => {
-        document.cookie = 'bookleaf_session=; Max-Age=0; path=/;';
+        try {
+            await fetch('/api/auth/logout', { method: 'POST' });
+        } catch (err) {
+            console.error('Logout request failed', err);
+        }
         router.push('/login');
     };
 
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center text-gray-700" style={{ backgroundColor: 'rgb(242, 237, 235)' }}>
-                <p className="text-lg font-medium animate-pulse">Loading BookLeaf Operations Queue...</p>
+                <p className="text-lg font-medium animate-pulse">Loading Support Operations Queue...</p>
             </div>
         );
     }
@@ -167,7 +166,6 @@ export default function AdminDashboard() {
             <Navbar user={user} onLogout={handleLogout} />
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Left Column: Queue Filters & Ticket List */}
                 <div className="lg:col-span-1 space-y-4">
                     <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 space-y-3">
                         <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500">Queue Filters</h2>
@@ -276,7 +274,6 @@ export default function AdminDashboard() {
                     </div>
                 </div>
 
-                {/* Right Column: Active Ticket Workspace & Overrides */}
                 <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
                     {!activeTicket ? (
                         <div className="py-24 text-center text-gray-500">
@@ -312,14 +309,14 @@ export default function AdminDashboard() {
                             </div>
 
                             <div className="text-sm text-gray-700 bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-1">
-                                <p className="font-semibold text-xs uppercase text-gray-500">Author Description:</p>
+                                <p className="font-semibold text-xs uppercase text-gray-500">Requester Description:</p>
                                 <p className="whitespace-pre-line">{activeTicket.description}</p>
                             </div>
 
                             {activeTicket.ai_drafted_response && (
                                 <div className="p-4 rounded-lg border text-xs space-y-2" style={{ backgroundColor: 'rgb(242,237,235)', borderColor: 'rgb(238, 152, 162)' }}>
                                     <div className="flex items-center justify-between">
-                                        <p className="font-bold text-gray-900">🤖 AI Draft Response (BookLeaf Knowledge Base Synthesized):</p>
+                                        <p className="font-bold text-gray-900">🤖 AI Draft Response (Knowledge Base Synthesized):</p>
                                         <button
                                             type="button"
                                             onClick={() => setAdminResponse(activeTicket.ai_drafted_response)}
@@ -390,7 +387,7 @@ export default function AdminDashboard() {
 
                                 <div>
                                     <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">
-                                        Internal Notes (Hidden from Author)
+                                        Internal Notes (Hidden from User)
                                     </label>
                                     <textarea
                                         rows={2}
@@ -403,13 +400,13 @@ export default function AdminDashboard() {
 
                                 <div>
                                     <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">
-                                        Official Response to Author
+                                        Official Response to User
                                     </label>
                                     <textarea
                                         rows={4}
                                         value={adminResponse}
                                         onChange={(e) => setAdminResponse(e.target.value)}
-                                        placeholder="Refine and edit the AI draft above before dispatching to the author..."
+                                        placeholder="Refine and edit the AI draft above before dispatching to the user..."
                                         className="w-full text-xs p-2.5 border border-gray-300 rounded-md focus:ring-2"
                                     />
                                 </div>
@@ -418,7 +415,7 @@ export default function AdminDashboard() {
                                     type="submit"
                                     disabled={updating}
                                     className="w-full py-2.5 px-4 rounded-md text-white font-medium text-sm transition shadow-sm hover:opacity-95 disabled:opacity-50"
-                                    style={{ backgroundColor: '#f05262' }}
+                                    style={{ backgroundColor: 'rgb(238, 152, 162)' }}
                                 >
                                     {updating ? 'Updating & Sending Response...' : 'Save Ticket Updates & Dispatch Response'}
                                 </button>

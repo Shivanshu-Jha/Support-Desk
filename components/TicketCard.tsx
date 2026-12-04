@@ -55,7 +55,7 @@ export default function TicketCard({ ticket, isSelected, onClick }: TicketCardPr
 
             {ticket.admin_response ? (
                 <div className="mt-3 p-3 bg-green-50 border-l-4 border-green-500 rounded text-xs text-green-900">
-                    <p className="font-semibold mb-1">Official Response from BookLeaf Team:</p>
+                    <p className="font-semibold mb-1">Official Response from Support Desk Team:</p>
                     <p>{ticket.admin_response}</p>
                 </div>
             ) : ticket.ai_drafted_response ? (

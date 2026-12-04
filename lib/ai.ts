@@ -2,9 +2,9 @@ import { GoogleGenAI, Type, Schema } from '@google/genai';
 
 const ai = new GoogleGenAI();
 
-// Official BookLeaf Knowledge Base Context
-const BOOKLEAF_KNOWLEDGE_BASE = `
-BOOKLEAF PUBLISHING KNOWLEDGE BASE & POLICY MANUAL
+// Support Desk knowledge base context
+const SUPPORT_DESK_KNOWLEDGE_BASE = `
+SUPPORT DESK OPERATIONS KNOWLEDGE BASE & POLICY MANUAL
 
 1. ROYALTIES & PAYMENTS:
 - Royalties are calculated quarterly and processed within 45 days following the end of each calendar quarter.
@@ -63,7 +63,7 @@ const ticketAnalysisSchema: Schema = {
  */
 export async function classifyAndScoreTicket(subject: string, description: string) {
     const systemInstruction = `
-You are the AI Operations Controller for BookLeaf Publishing.
+You are the AI Operations Controller for Support Desk Operations.
 Analyze author support queries and categorize them accurately into one of the designated categories while scoring urgency.
 `;
 
@@ -109,11 +109,11 @@ export async function generateAIDraftResponse(
     authorName?: string
 ) {
     const systemInstruction = `
-You are an expert Senior Support Representative at BookLeaf Publishing.
-Your tone must be warm, professional, empathetic, and direct. Ground your answers strictly in the BookLeaf Knowledge Base provided below.
+You are an expert Senior Support Representative at Support Desk.
+Your tone must be warm, professional, empathetic, and direct. Ground your answers strictly in the Support Desk Knowledge Base provided below.
 
 KNOWLEDGE BASE:
-${BOOKLEAF_KNOWLEDGE_BASE}
+${SUPPORT_DESK_KNOWLEDGE_BASE}
 `;
 
     const modelsToTry = ['gemini-3.8-flash', 'gemini-3.6-flash'];
@@ -137,5 +137,5 @@ ${BOOKLEAF_KNOWLEDGE_BASE}
         }
     }
 
-    return 'Thank you for reaching out to BookLeaf Publishing. Our support team is reviewing your query and will assist you shortly.';
+    return 'Thank you for reaching out to Support Desk. Our support team is reviewing your query and will assist you shortly.';
 }

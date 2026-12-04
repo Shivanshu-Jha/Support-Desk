@@ -1,22 +1,22 @@
-# 📚 BookLeaf Author Support & Communication Portal
+# 🎫 Support Desk — AI Support & Operations Portal
 
-A modern, full-stack web application designed for **BookLeaf Publishing** to streamline author support tickets, and automated AI draft generation. Built with Next.js 14 App Router, MongoDB, TypeScript, and Google Gemini AI.
+A modern, full-stack web application designed to streamline user support tickets, operations triage, and automated AI draft generation. Built with Next.js 16 (App Router), MongoDB, TypeScript, Zod, and the Google Gemini API.
 
 ---
 
-### Credentials
-- Admin: admin@bookleafpub.com / adminpassword123
-- Author: Use any seeded author email with password password123
+### Demo Credentials
+- **Admin:** `admin@supportdesk.com` / `adminpassword123`
+- **User:** Use any seeded user email with password `password123`
 
 ## 🚀 Getting Started & Local Setup
 
 ### Prerequisites
 
 Ensure you have the following installed on your machine:
-* **Node.js**: `v18.x` or higher
-* **npm**
-* **MongoDB**: A running local MongoDB instance or a [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster URL.
-* **Google Gemini API Key**: Obtain a free API key from [Google AI Studio](https://aistudio.google.com/).
+- **Node.js**: `v18.x` or higher
+- **npm**
+- **MongoDB**: A running local MongoDB instance or a [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster URL.
+- **Google Gemini API Key**: Obtain a free API key from [Google AI Studio](https://aistudio.google.com/).
 
 ---
 
@@ -24,9 +24,8 @@ Ensure you have the following installed on your machine:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/Shivanshu-Jha/bookleaf-support-portal.git
-   cd bookleaf-support-portal
-   ```
+   git clone [https://github.com/Shivanshu-Jha/support-desk.git](https://github.com/Shivanshu-Jha/support-desk.git)
+   cd support-desk
 
 2. **Install dependencies:**
    ```bash
@@ -45,7 +44,7 @@ Ensure you have the following installed on your machine:
    ```
 
 4. **Seed the Database (Optional):**
-   Populate initial sample support tickets and manuscripts:
+   Populate sample author accounts and their publishing records:
    ```bash
    npm run seed
    ```
@@ -108,7 +107,7 @@ Incoming Ticket Request
 ```
 
 ### 1. Prompt Engineering Strategy
-* **Context Priming:** System prompts prime Gemini as an empathetic, professional support representative for BookLeaf Publishing.
+* **Context Priming:** System prompts prime Gemini as an empathetic, professional support representative for Support Desk.
 * **Structured Payload:** Variables like `authorName`, `category`, `subject`, and `message` are formatted explicitly in the prompt to reduce hallucinations and ensure personalized responses.
 * **Tone Guardrails:** Prompts explicitly forbid promising unrealistic publishing timelines or legally binding commitments.
 
@@ -144,6 +143,6 @@ Incoming Ticket Request
 
 ### Planned Enhancements
 * **Background Queue Processing:** Shift AI response generation from synchronous API execution to an asynchronous background job queue (e.g., Redis + BullMQ or Upstash) to drastically speed up `POST /api/tickets` response times.
-* **Vector Search / RAG Integration:** Connect Gemini to a vector store (e.g., Pinecone or MongoDB Vector Search) loaded with BookLeaf publishing guidelines so the AI can answer complex policy questions with high precision.
+* **Vector Search / RAG Integration:** Connect Gemini to a vector store (e.g., Pinecone or MongoDB Vector Search) loaded with guidelines so the AI can answer complex policy questions with high precision.
 
 

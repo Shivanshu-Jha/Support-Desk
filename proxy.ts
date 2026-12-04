@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 
 export function proxy(request: NextRequest) {
     const path = request.nextUrl.pathname;
-    const sessionCookie = request.cookies.get('bookleaf_session')?.value;
+    const sessionCookie = request.cookies.get('supportdesk_session')?.value;
 
     // Protect Admin routes
     if (path.startsWith('/admin')) {

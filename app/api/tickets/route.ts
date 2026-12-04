@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         const newTicket = await Ticket.create({
             ticket_id,
             author_id,
-            author_email: author?.email || 'author@bookleaf.com',
+            author_email: author?.email || 'user@supportdesk.com',
             book_id: book_id || null,
             subject,
             description,

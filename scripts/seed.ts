@@ -14,7 +14,7 @@ async function seedDB() {
         await mongoose.connect(MONGO_URI!);
         console.log('Connected to MongoDB for seeding...');
 
-        const filePath = path.join(process.cwd(), 'bookleaf_sample_data.json');
+        const filePath = path.join(process.cwd(), 'support_desk_sample_data.json');
         const rawData = fs.readFileSync(filePath, 'utf-8');
         const data = JSON.parse(rawData);
 

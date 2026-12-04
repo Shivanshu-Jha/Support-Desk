@@ -47,7 +47,7 @@ export default function LoginPage() {
             <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
                 <div>
                     <h2 className="text-center text-3xl font-extrabold text-gray-900">
-                        BookLeaf Portal
+                        Support Desk Portal
                     </h2>
                     <p className="mt-2 text-center text-sm text-gray-600">
                         Author Support & Management Login
@@ -69,7 +69,7 @@ export default function LoginPage() {
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="author@example.com or admin@bookleafpub.com"
+                                placeholder="author@example.com or admin@supportdesk.com"
                                 className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 sm:text-sm"
                             />
                         </div>
@@ -88,7 +88,7 @@ export default function LoginPage() {
 
                     <div className="text-xs text-gray-600 bg-[rgb(242,237,235)] p-3 rounded border border-gray-200">
                         <span className="font-semibold">Quick Testing Tip:</span><br />
-                        - Admin: <code className="font-bold text-gray-900">admin@bookleafpub.com</code> / <code className="font-bold text-gray-900">adminpassword123</code><br />
+                        - Admin: <code className="font-bold text-gray-900">admin@supportdesk.com</code> / <code className="font-bold text-gray-900">adminpassword123</code><br />
                         - Author: Use any seeded author email with password <code className="font-bold text-gray-900">password123</code>
                     </div>
 

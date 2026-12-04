@@ -12,10 +12,10 @@ export async function POST(request: Request) {
     let userData: any = null;
 
     // Admin testing credentials override
-    if (email === 'admin@bookleafpub.com' && password === 'adminpassword123') {
+    if (email === 'admin@supportdesk.com' && password === 'adminpassword123') {
       userData = {
         role: 'admin',
-        name: 'BookLeaf Admin',
+        name: 'Support Desk Admin',
         email: email,
       };
     } else {
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
 
     // Set HTTP-only session cookie for middleware & frontend tracking
     (await cookies()).set({
-      name: 'bookleaf_session',
+      name: 'supportdesk_session',
       value: JSON.stringify(userData),
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

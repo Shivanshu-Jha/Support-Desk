@@ -4,9 +4,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 interface NavbarProps {
-    user?: { name: string; role: string } | null;
-    activeTab?: 'support' | 'books';
-    setActiveTab?: (tab: 'support' | 'books') => void;
+    user?: any;
+    activeTab?: 'support' | 'items';
+    setActiveTab?: (tab: 'support' | 'items') => void;
     onLogout?: () => void;
 }
 
@@ -17,13 +17,9 @@ export default function Navbar({ user, activeTab, setActiveTab, onLogout }: Navb
                 {/* Brand Logo & Role Tag */}
                 <div className="flex items-center space-x-3">
                     <Link href="/" className="text-xl font-bold tracking-tight text-gray-900 hover:opacity-90 cursor-pointer">
-                        <Image
-                            src="/logo.jpeg"
-                            width={150}
-                            height={150}
-                            alt="Logo"
-                        />
-
+                        <div className="rounded-full hover:scale-110 transition bg-[#f05262] p-2 ">
+                            <span className="text-xl tracking-wider font-mono text-white">Support Desk</span>
+                        </div>
                     </Link>
                     {user?.role === 'admin' && (
                         <span
@@ -55,11 +51,11 @@ export default function Navbar({ user, activeTab, setActiveTab, onLogout }: Navb
                                 Support Tickets
                             </button>
                             <button
-                                onClick={() => setActiveTab('books')}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${activeTab === 'books' ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:text-gray-900'
+                                onClick={() => setActiveTab('items')}
+                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${activeTab === 'items' ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:text-gray-900'
                                     }`}
                             >
-                                My Books & Royalties
+                                My Items & Records
                             </button>
                         </nav>
                     )}

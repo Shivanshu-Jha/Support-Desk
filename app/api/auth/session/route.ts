@@ -4,7 +4,7 @@ import dbConnect from '@/lib/db';
 import { Author } from '@/models/Author';
 
 export async function GET() {
-    const sessionCookie = (await cookies()).get('bookleaf_session')?.value;
+    const sessionCookie = (await cookies()).get('supportdesk_session')?.value;
 
     if (!sessionCookie) {
         return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
